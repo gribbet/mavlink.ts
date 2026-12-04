@@ -201,7 +201,25 @@ const getExtensionFields = (xml: string, messageName: string): Set<string> => {
   return fieldNames;
 };
 
-export const generateMavlinkApi = async (urls: string[]): Promise<string> => {
+const readSource = async (source: string) => {
+  if (!source.startsWith("http")) {
+    console.log("Reading", source);
+    return fs.readFileSync(source, "utf8");
+  }
+
+  console.log("Fetching", source);
+  const response = await fetch(source);
+  if (!response.ok) {
+    console.warn(`Failed to fetch ${source}: ${response.statusText}`);
+    return;
+  }
+
+  return response.text();
+};
+
+export const generateMavlinkApi = async (
+  sources: string[],
+): Promise<string> => {
   const parser = new XMLParser({
     ignoreAttributes: false,
     attributeNamePrefix: "",
@@ -211,15 +229,10 @@ export const generateMavlinkApi = async (urls: string[]): Promise<string> => {
   const seenMessages = new Set<string>();
   const bitmasks = new Set<string>();
 
-  for (const url of urls) {
-    console.log("Fetching", url);
-    const response = await fetch(url);
-    if (!response.ok) {
-      console.warn(`Failed to fetch ${url}: ${response.statusText}`);
-      continue;
-    }
-    const xmlContent = await response.text();
-    console.log("Parsing", url);
+  for (const source of sources) {
+    const xmlContent = await readSource(source);
+    if (xmlContent === undefined) continue;
+    console.log("Parsing", source);
     const jsonContent = parser.parse(xmlContent) as MavlinkXml;
     const mavlinkEnums = jsonContent.mavlink.enums?.enum;
     if (mavlinkEnums) {
@@ -467,23 +480,25 @@ const lookup = <T extends string, V extends number | bigint>(value: T | V | numb
 
 const args = process.argv.slice(2);
 let outPath = "./src/schema.ts";
-const urls: string[] = [];
+const sources: string[] = [];
 
 for (let i = 0; i < args.length; i++) {
   const arg = args[i];
   if (arg === "--out" && args[i + 1]) {
     outPath = args[i + 1]!;
     i++;
-  } else if (arg?.startsWith("http")) urls.push(arg);
+  } else if (arg) sources.push(arg);
 }
 
-if (urls.length === 0) {
-  console.error("Usage: generate [--out <path>] <xml-url> [<xml-url>...]");
+if (sources.length === 0) {
+  console.error(
+    "Usage: generate [--out <path>] <xml-url-or-path> [<xml-url-or-path>...]",
+  );
   process.exit(1);
 }
 
 try {
-  const code = await generateMavlinkApi(urls);
+  const code = await generateMavlinkApi(sources);
   console.log("Generated code length: " + code.length);
   const dir = path.dirname(outPath);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
