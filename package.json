@@ -22,13 +22,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "fast-xml-parser": "^5.5.9"
+    "fast-xml-parser": "^5.12.1"
   },
   "devDependencies": {
     "@gribbet/eslint-config": "github:gribbet/eslint-config",
-    "@types/node": "^25.5.0",
-    "eslint": "^9.39.4",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.1"
+    "@types/node": "^26.6.11",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^10.16.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }
