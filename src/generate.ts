@@ -305,15 +305,25 @@ export const generateMavlinkApi = async (
 
 const invertMap = <K, V extends number | bigint>(map: Map<K, V>) => new Map<number | bigint, K>([...map].map(([k, v]) => [v, k]));
 
-const decodeBitmask = <T extends string, V extends number | bigint>(value: number | bigint, mapping: Map<V, T>): T[] => {
-  const v = BigInt(value);
+const decodeBitmask = <T extends string, V extends number | bigint>(value: number, mapping: Map<V, T>): T[] => {
   const result: T[] = [];
-  for (const [key, val] of mapping.entries()) {
+  if (!value) return result;
+  const v = value >>> 0;
+  mapping.forEach((val, key) => {
+    const k = (key as number) >>> 0;
+    if (k !== 0 && ((v & k) >>> 0) === k) result.push(val);
+  });
+  return result;
+};
+
+const decodeBitmask64 = <T extends string, V extends number | bigint>(value: number | bigint, mapping: Map<V, T>): T[] => {
+  const result: T[] = [];
+  if (!value) return result;
+  const v = BigInt(value);
+  mapping.forEach((val, key) => {
     const k = BigInt(key);
-    if (k !== 0n && (v & k) === k) {
-      result.push(val);
-    }
-  }
+    if (k !== 0n && (v & k) === k) result.push(val);
+  });
   return result;
 };
 
@@ -429,7 +439,7 @@ const lookup = <T extends string, V extends number | bigint>(value: T | V | numb
       const isArray = field.type.trim().includes("[");
       if (field.enum && !isArray)
         if (bitmasks.has(field.enum))
-          output += `        ${fieldName}: decodeBitmask(${fieldName}, ${toCamelCase(field.enum)}InverseMap),\n`;
+          output += `        ${fieldName}: decodeBitmask${enumUsage.get(field.enum) === "bigint" ? "64" : ""}(${fieldName}, ${toCamelCase(field.enum)}InverseMap),\n`;
         else
           output += `        ${fieldName}: ${toCamelCase(field.enum)}InverseMap.get(${fieldName}) as ${toPascalCase(field.enum)},\n`;
       else output += `        ${fieldName},\n`;
