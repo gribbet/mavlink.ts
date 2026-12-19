@@ -1,4 +1,4 @@
-import { createCrc } from "./crc.js";
+import { accumulateCrc } from "./crc.js";
 import { encodePacket } from "./encoder.js";
 import { createMavlinkParser } from "./parser.js";
 import type { MessageSchema, Schema } from "./schema.js";
@@ -55,9 +55,7 @@ export const createMavlinkChannel = <S extends Schema>(
       const { crcExtra, decode } = schema[type] as MessageSchema<
         MessageType<S, Type>
       >;
-      const crc = createCrc(calculatedCrc);
-      crc.accumulate(crcExtra);
-      if (crc.value() !== checksum) return;
+      if (accumulateCrc(calculatedCrc, crcExtra) !== checksum) return;
 
       const message = decode(payload);
       emit({

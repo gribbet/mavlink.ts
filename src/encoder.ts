@@ -1,4 +1,4 @@
-import { createCrc } from "./crc.js";
+import { accumulateCrc } from "./crc.js";
 
 export const encodePacket = ({
   magic,
@@ -45,13 +45,12 @@ export const encodePacket = ({
   buffer.set(payload, i);
   i += payloadLength;
 
-  const crc = createCrc();
-  crc.accumulate(buffer.subarray(1, i));
-  crc.accumulate(crcExtra);
-  const crcValue = crc.value();
+  let crc = 0xffff;
+  for (const byte of buffer.subarray(1, i)) crc = accumulateCrc(crc, byte);
+  crc = accumulateCrc(crc, crcExtra);
 
-  buffer[i++] = crcValue & 0xff;
-  buffer[i++] = (crcValue >> 8) & 0xff;
+  buffer[i++] = crc & 0xff;
+  buffer[i++] = (crc >> 8) & 0xff;
 
   return buffer;
 };
