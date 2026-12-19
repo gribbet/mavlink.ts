@@ -46,7 +46,10 @@ export const encodePacket = ({
   i += payloadLength;
 
   let crc = 0xffff;
-  for (const byte of buffer.subarray(1, i)) crc = accumulateCrc(crc, byte);
+  for (let j = 1; j < i; j++) {
+    const byte = buffer[j];
+    if (byte !== undefined) crc = accumulateCrc(crc, byte);
+  }
   crc = accumulateCrc(crc, crcExtra);
 
   buffer[i++] = crc & 0xff;

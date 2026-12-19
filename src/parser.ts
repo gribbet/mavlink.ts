@@ -158,7 +158,10 @@ export const createMavlinkParser = () => {
   };
 
   const parse = (data: Uint8Array) => {
-    for (const byte of data) parseByte(byte);
+    for (let i = 0; i < data.length; i++) {
+      const byte = data[i];
+      if (byte !== undefined) parseByte(byte);
+    }
   };
 
   return {
