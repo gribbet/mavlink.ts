@@ -1,5 +1,5 @@
-import { accumulateCrc } from "./crc.js";
-import { createSubscriber } from "./subscriber.js";
+import { accumulateCrc } from "./crc";
+import { createSubscriber } from "./subscriber";
 
 export type RawPacket = {
   sequence: number;

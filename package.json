@@ -1,36 +1,42 @@
 {
   "name": "mavlink.ts",
-  "version": "0.3.1",
-  "type": "module",
+  "version": "0.0.0-development",
+  "description": "Minimal, type-safe MAVLink for TypeScript.",
   "license": "ISC",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gribbet/mavlink.ts.git"
   },
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "bin": {
-    "mavlink-generate": "./dist/generate.js"
+    "mavlink-generate": "./dist/generate.mjs"
   },
   "files": [
-    "README.md",
-    "/dist"
+    "dist",
+    "README.md"
   ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "dist/index.mjs",
+  "types": "dist/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    }
+  },
   "scripts": {
-    "build": "tsc",
-    "lint": "eslint src",
-    "test": "vitest run"
+    "build": "vp pack src/index.ts --dts --sourcemap --target esnext && vp pack src/generate.ts --target esnext --no-clean",
+    "check": "vp check"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1"
   },
   "devDependencies": {
-    "@gribbet/eslint-config": "github:gribbet/eslint-config",
+    "@gribbet/vite-config": "1.0.7",
     "@types/node": "^26.6.11",
-    "@typescript-eslint/parser": "^8.75.0",
-    "eslint": "^10.16.0",
-    "eslint-import-resolver-typescript": "^4.4.6",
-    "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vite-plus": "1.11.1"
+  },
+  "allowScripts": {
+    "fsevents": false
   }
 }

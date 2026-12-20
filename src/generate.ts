@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-import { XMLParser } from "fast-xml-parser";
 import * as fs from "fs";
 import * as path from "path";
+
+import { XMLParser } from "fast-xml-parser";
 
 type MavlinkField = {
   name: string;

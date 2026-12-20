@@ -1,4 +1,4 @@
-import { accumulateCrc } from "./crc.js";
+import { accumulateCrc } from "./crc";
 
 export const encodePacket = ({
   magic,
@@ -53,7 +53,7 @@ export const encodePacket = ({
   crc = accumulateCrc(crc, crcExtra);
 
   buffer[i++] = crc & 0xff;
-  buffer[i++] = (crc >> 8) & 0xff;
+  buffer[i] = (crc >> 8) & 0xff;
 
   return buffer;
 };

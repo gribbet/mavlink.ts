@@ -1,16 +1,13 @@
 {
   "compilerOptions": {
-    "target": "esnext",
     "lib": ["ESNext"],
-    "types": ["node"],
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "declaration": true,
-    "rootDir": "./src",
-    "outDir": "./dist",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "esnext",
     "strict": true,
     "noUncheckedIndexedAccess": true,
-    "skipLibCheck": true
+    "declaration": true,
+    "types": ["node"]
   },
   "include": ["src"]
 }

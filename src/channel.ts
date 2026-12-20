@@ -1,8 +1,8 @@
-import { accumulateCrc } from "./crc.js";
-import { encodePacket } from "./encoder.js";
-import { createMavlinkParser } from "./parser.js";
-import type { MessageSchema, Schema } from "./schema.js";
-import { createSubscriber } from "./subscriber.js";
+import { accumulateCrc } from "./crc";
+import { encodePacket } from "./encoder";
+import { createMavlinkParser } from "./parser";
+import type { MessageSchema, Schema } from "./schema";
+import { createSubscriber } from "./subscriber";
 
 export type Channel = {
   receive: (handler: (data: Uint8Array) => void) => () => void;
@@ -82,8 +82,8 @@ export const createMavlinkChannel = <S extends Schema>(
   }) => {
     const {
       encode,
-      id: messageId = 0,
-      crcExtra = 0,
+      id: messageId,
+      crcExtra,
     } = schema[type] as MessageSchema<MessageType<S, T>>;
 
     const payload = encode(message);
